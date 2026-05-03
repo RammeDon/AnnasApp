@@ -91,6 +91,7 @@ fun MainScreen() {
     val pagerState        = rememberPagerState(pageCount = { CHAPTER_COUNT })
 
     fun onToggleGoth() {
+        if (transitionActive) return
         scope.launch {
             transitionGoingDark = !isGothMode
             transitionActive    = true
