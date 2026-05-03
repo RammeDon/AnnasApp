@@ -65,7 +65,7 @@ fun HeroChapter(isGothMode: Boolean, modifier: Modifier = Modifier) {
         }
     }
 
-    val cs = computeCounter()
+    val cs = remember(counter) { computeCounter() }
 
     val infiniteTransition = rememberInfiniteTransition(label = "cornflower_pulse")
     val cornflowerScale by infiniteTransition.animateFloat(
