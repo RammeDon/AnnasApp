@@ -8,19 +8,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val GothColorScheme = darkColorScheme(
-    primary = DarkBloodRed,
-    background = DeepBlack,
-    surface = DeepBlack,
-    onPrimary = Color.White,
-    onBackground = DarkBloodRed
+    primary          = DarkBloodRed,
+    onPrimary        = SilverGrey,
+    secondary        = SilverGrey,
+    onSecondary      = DeepBlack,
+    background       = DeepBlack,
+    onBackground     = SilverGrey,
+    surface          = GothSurface,
+    onSurface        = SilverGrey,
+    surfaceVariant   = GothSurface,
+    onSurfaceVariant = SilverGrey
 )
 
 private val CornflowerColorScheme = lightColorScheme(
-    primary = CornflowerBlue,
-    background = SoftBlueWhite,
-    surface = Color.White,
-    onPrimary = Color.White,
-    onBackground = CornflowerBlue
+    primary          = CornflowerBlue,
+    onPrimary        = WarmWhite,
+    secondary        = BlushPink,
+    onSecondary      = DeepNavy,
+    background       = SoftBlueWhite,
+    onBackground     = DeepNavy,
+    surface          = WarmWhite,
+    onSurface        = DeepNavy,
+    surfaceVariant   = SoftBlueWhite,
+    onSurfaceVariant = DeepNavy
 )
 
 @Composable
@@ -28,14 +38,8 @@ fun AnnasAppTheme(
     isGothMode: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (isGothMode) {
-        GothColorScheme
-    } else {
-        CornflowerColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (isGothMode) GothColorScheme else CornflowerColorScheme,
         typography = Typography,
         content = content
     )
