@@ -3,7 +3,7 @@
     android:height="24dp"
     android:viewportWidth="120"
     android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
+>
 
     <!-- left dotted vine -->
     <path android:fillColor="@android:color/white" android:fillAlpha="0.4"
