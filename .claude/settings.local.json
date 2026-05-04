@@ -3,7 +3,12 @@
     "allow": [
       "Bash(git init *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(git checkout *)",
+      "Bash(git *)",
+      "PowerShell(cd \"C:\\\\dev\\\\AnnasApp\"; .\\\\gradlew assembleDebug test --stacktrace 2>&1 | Where-Object { $_ -match \"error:|Error:|unresolved|cannot find|not found|warning:\" } | Select-Object -First 40)",
+      "PowerShell(cd \"C:\\\\dev\\\\AnnasApp\"; .\\\\gradlew assembleDebug test 2>&1 | Where-Object { $_ -match \"^e: \" } | Select-Object -First 30)",
+      "PowerShell(cd \"C:\\\\dev\\\\AnnasApp\"; .\\\\gradlew assembleDebug test 2>&1 | Where-Object { $_ -match \"^e: |BUILD |Tests run|FAILED|PASSED|SUCCESS\" } | Select-Object -Last 30)"
     ]
   }
 }
