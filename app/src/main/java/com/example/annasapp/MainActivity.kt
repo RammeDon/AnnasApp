@@ -7,25 +7,35 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Nightlight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,34 +46,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.annasapp.ui.chapters.HeroChapter
 import com.example.annasapp.ui.chapters.LoveLetterChapter
 import com.example.annasapp.ui.chapters.OurStoryChapter
 import com.example.annasapp.ui.chapters.PhotoChapter
 import com.example.annasapp.ui.chapters.QuizChapter
+import com.example.annasapp.ui.components.AppBackground
+import com.example.annasapp.ui.components.ModeTogglePill
 import com.example.annasapp.ui.components.PageIndicator
 import com.example.annasapp.ui.components.RadaCompanion
 import com.example.annasapp.ui.theme.AnnasAppTheme
+import com.example.annasapp.ui.theme.AppPalette
+import com.example.annasapp.ui.theme.Elevation
+import com.example.annasapp.ui.theme.EyebrowTextStyle
+import com.example.annasapp.ui.theme.Spacing
+import com.example.annasapp.ui.theme.softShadow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val CHAPTER_COUNT = 8
 
 private val CORNFLOWER_WOOFS = listOf(
-    "Woof! (I think you're pretty too!) 🐾",
-    "Woof! (C'mon, let's go for a walk!) 🐾",
-    "Woof! (You smell nice.) 🐾",
-    "Woof! (Pet me.) 🐾"
+    "Woof! I think you're pretty too!",
+    "Woof! C'mon, let's go for a walk!",
+    "Woof! You smell nice.",
+    "Woof! Pet me."
 )
 
 private val GOTH_WOOFS = listOf(
-    "Woof! (You're my favorite dark soul.) 🦇",
-    "Woof! (C'mon, feed me.) 🦇",
-    "Woof! (I too stare into the void.) 🦇",
-    "Woof! (The darkness is cozy, actually.) 🦇"
+    "Woof! You're my favorite dark soul.",
+    "Woof! C'mon, feed me.",
+    "Woof! I too stare into the void.",
+    "Woof! The darkness is cozy, actually."
 )
 
 class MainActivity : ComponentActivity() {
@@ -90,6 +109,7 @@ fun MainScreen() {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope             = rememberCoroutineScope()
     val pagerState        = rememberPagerState(pageCount = { CHAPTER_COUNT })
+    val radaScrollState   = rememberScrollState()
 
     fun onToggleGoth() {
         if (transitionActive) return
@@ -108,33 +128,49 @@ fun MainScreen() {
     }
 
     AnnasAppTheme(isGothMode = isGothMode) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Scaffold(
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-                bottomBar = {
-                    Column(
-                        modifier = Modifier.background(MaterialTheme.colorScheme.background)
-                    ) {
-                        PageIndicator(
-                            pageCount   = CHAPTER_COUNT,
-                            currentPage = pagerState.currentPage,
-                            isGothMode  = isGothMode,
-                            modifier    = Modifier.align(Alignment.CenterHorizontally)
+        AppBackground(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Scaffold(
+                    containerColor = Color.Transparent,
+                    contentColor   = MaterialTheme.colorScheme.onBackground,
+                    snackbarHost   = { ElegantSnackbarHost(snackbarHostState) },
+                    topBar         = {
+                        TributeTopBar(
+                            isGothMode   = isGothMode,
+                            onToggleMode = ::onToggleGoth
                         )
-                        RadaCompanion(
-                            isGothMode = isGothMode,
-                            onWoof     = {
-                                val messages = if (isGothMode) GOTH_WOOFS else CORNFLOWER_WOOFS
-                                showSnackbar(messages.random())
-                            }
-                        )
+                    },
+                    floatingActionButton = {
+                        WoofButton(isGothMode = isGothMode) {
+                            val messages = if (isGothMode) GOTH_WOOFS else CORNFLOWER_WOOFS
+                            showSnackbar(messages.random())
+                        }
+                    },
+                    bottomBar = {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color.Transparent)
+                        ) {
+                            PageIndicator(
+                                pageCount   = CHAPTER_COUNT,
+                                currentPage = pagerState.currentPage,
+                                isGothMode  = isGothMode,
+                                modifier    = Modifier.align(Alignment.CenterHorizontally)
+                            )
+                            RadaCompanion(
+                                scrollState = radaScrollState,
+                                isGothMode  = isGothMode,
+                                modifier    = Modifier.padding(start = 8.dp)
+                            )
+                        }
                     }
-                }
-            ) { innerPadding ->
-                Box(modifier = Modifier.padding(innerPadding)) {
+                ) { innerPadding ->
                     HorizontalPager(
                         state    = pagerState,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
                     ) { page ->
                         when (page) {
                             0 -> HeroChapter(isGothMode = isGothMode)
@@ -166,52 +202,146 @@ fun MainScreen() {
                             4 -> PhotoChapter(
                                 photoRes        = R.drawable.anna_knit,
                                 cornflowerTitle = "Mrs. Knowledge,\nNow Knitting",
-                                cornflowerBody  = "Strong. Independent. Ukrainian. And now — apparently — a knitter. There's nothing you can't do. 🇺🇦",
+                                cornflowerBody  = "Strong. Independent. Ukrainian. And now — apparently — a knitter. There's nothing you can't do.",
                                 gothTitle       = "The Shadow Artisan",
-                                gothBody        = "She studies. She creates. She knits in the dark. Terrifying. Impressive. Perfect. 🇺🇦",
+                                gothBody        = "She studies. She creates. She knits in the dark. Terrifying. Impressive. Perfect.",
                                 isGothMode      = isGothMode
                             )
                             5 -> OurStoryChapter(isGothMode = isGothMode)
                             6 -> QuizChapter(
                                 isGothMode    = isGothMode,
                                 onWrongAnswer = { msg -> showSnackbar(msg) },
-                                onComplete    = { /* letter always accessible by swiping */ }
+                                onComplete    = { }
                             )
                             7 -> LoveLetterChapter(isGothMode = isGothMode)
                             else -> HeroChapter(isGothMode = isGothMode)
                         }
                     }
+                }
 
-                    // Floating goth toggle — top-right corner, over the pager
-                    IconButton(
-                        onClick  = ::onToggleGoth,
+                // Goth transition overlay — renders above everything, consumes touches during animation
+                if (transitionAlpha > 0.01f) {
+                    Box(
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .statusBarsPadding()
-                            .padding(4.dp)
-                            .background(Color.Black.copy(alpha = 0.22f), CircleShape)
-                    ) {
-                        Icon(
-                            imageVector        = if (isGothMode) Icons.Default.LightMode else Icons.Default.Nightlight,
-                            contentDescription = "Toggle Mode",
-                            tint               = Color.White
-                        )
-                    }
+                            .fillMaxSize()
+                            .alpha(transitionAlpha)
+                            .background(if (transitionGoingDark) Color.Black else Color.White)
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) { awaitPointerEvent() }
+                                }
+                            }
+                    )
                 }
             }
+        }
+    }
+}
 
-            // Goth transition overlay — renders above everything, consumes touches during animation
-            if (transitionAlpha > 0.01f) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .alpha(transitionAlpha)
-                        .background(if (transitionGoingDark) Color.Black else Color.White)
-                        .pointerInput(Unit) {
-                            awaitPointerEventScope {
-                                while (true) { awaitPointerEvent() }
-                            }
-                        }
+/* -------------------------------------------------------------------------- */
+/*  Top app bar                                                                */
+/* -------------------------------------------------------------------------- */
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TributeTopBar(isGothMode: Boolean, onToggleMode: () -> Unit) {
+    val palette = AppPalette.current
+    CenterAlignedTopAppBar(
+        title = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text  = if (isGothMode) "VELVET GOTH" else "CORNFLOWER GARDEN",
+                    style = EyebrowTextStyle.copy(color = palette.inkSoft)
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text  = if (isGothMode) "Annasferatu" else "For Anna",
+                    style = MaterialTheme.typography.titleLarge.copy(color = palette.ink)
+                )
+            }
+        },
+        actions = {
+            ModeTogglePill(
+                isGothMode = isGothMode,
+                onToggle   = onToggleMode,
+                modifier   = Modifier.padding(end = 12.dp)
+            )
+        },
+        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor         = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            titleContentColor      = palette.ink,
+            actionIconContentColor = palette.inkSoft
+        )
+    )
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Woof FAB                                                                   */
+/* -------------------------------------------------------------------------- */
+
+@Composable
+private fun WoofButton(isGothMode: Boolean, onClick: () -> Unit) {
+    val palette = AppPalette.current
+    Box(
+        modifier = Modifier
+            .size(64.dp)
+            .softShadow(level = Elevation.float, shape = CircleShape, color = palette.shadow)
+    ) {
+        FloatingActionButton(
+            onClick           = onClick,
+            shape             = CircleShape,
+            containerColor    = palette.primary,
+            contentColor      = if (isGothMode) palette.accentWarm else Color.White,
+            elevation         = FloatingActionButtonDefaults.elevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp,
+                hoveredElevation = 0.dp,
+                focusedElevation = 0.dp
+            ),
+            modifier = Modifier
+                .fillMaxSize()
+                .border(width = 1.dp, color = palette.accentWarm.copy(alpha = 0.45f), shape = CircleShape)
+        ) {
+            Icon(
+                painter            = painterResource(id = R.drawable.ic_paw),
+                contentDescription = "Tap for a Woof from Rada",
+                modifier           = Modifier.size(28.dp)
+            )
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Snackbar                                                                   */
+/* -------------------------------------------------------------------------- */
+
+@Composable
+private fun ElegantSnackbarHost(state: SnackbarHostState) {
+    val palette = AppPalette.current
+    val shape   = RoundedCornerShape(20.dp)
+    SnackbarHost(state) { data ->
+        Box(
+            modifier = Modifier
+                .padding(horizontal = Spacing.gutter, vertical = Spacing.lg)
+                .softShadow(level = Elevation.lift, shape = shape, color = palette.shadow)
+                .clip(shape)
+                .background(palette.surface)
+                .border(width = 1.dp, color = palette.border, shape = shape)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter            = painterResource(id = R.drawable.ic_paw),
+                    contentDescription = null,
+                    tint               = palette.primary,
+                    modifier           = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(Spacing.md))
+                Text(
+                    text  = data.visuals.message,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = palette.ink)
                 )
             }
         }

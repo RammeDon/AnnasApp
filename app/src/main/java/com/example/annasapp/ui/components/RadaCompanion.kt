@@ -1,89 +1,129 @@
 package com.example.annasapp.ui.components
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.annasapp.R
-import kotlinx.coroutines.delay
+import com.example.annasapp.ui.theme.AppPalette
+import kotlin.math.sin
 
+/**
+ * Rada the cornflower companion — a stylized dog who walks across the
+ * bottom of the screen as the user scrolls. In goth mode a tiny bat
+ * trails behind her.
+ */
 @Composable
 fun RadaCompanion(
+    scrollState: ScrollState,
     isGothMode: Boolean,
-    onWoof: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showFrame1 by remember { mutableStateOf(true) }
+    val configuration = LocalConfiguration.current
+    val screenWidthDp = configuration.screenWidthDp
+    val palette       = AppPalette.current
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(400)
-            showFrame1 = !showFrame1
-        }
-    }
+    val buffer        = 60f
+    val totalPath     = screenWidthDp + buffer
+    val movementSpeed = 0.5f
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start
-    ) {
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .clickable { onWoof() }
-        ) {
-            Crossfade(
-                targetState = showFrame1,
-                animationSpec = tween(200),
-                label = "rada_flip"
-            ) { frame1 ->
-                Image(
-                    painter = painterResource(if (frame1) R.drawable.rada_1 else R.drawable.rada_2),
-                    contentDescription = "Rada",
-                    modifier = Modifier.matchParentSize(),
-                    contentScale = ContentScale.Crop
+    // Walk-cycle wag: subtle continuous tilt.
+    val transition = rememberInfiniteTransition(label = "rada-wag")
+    val wag by transition.animateFloat(
+        initialValue  = -3f,
+        targetValue   = 3f,
+        animationSpec = infiniteRepeatable(
+            animation  = tween(durationMillis = 520),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "rada-wag-deg"
+    )
+    // Bat hover (goth mode)
+    val batBob by transition.animateFloat(
+        initialValue  = -2f,
+        targetValue   = 2f,
+        animationSpec = infiniteRepeatable(
+            animation  = tween(durationMillis = 700),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bat-bob"
+    )
+
+    // ColorMatrix that shifts the cornflower-blue dog toward ember/wine in goth mode,
+    // while keeping the dark eye + nose intact (they have very low RGB so the matrix
+    // barely moves them).
+    val gothFilter = remember(isGothMode) {
+        if (!isGothMode) null
+        else ColorFilter.colorMatrix(
+            ColorMatrix(
+                floatArrayOf(
+                    0.95f, 0.10f,  0.00f, 0f, 0f,
+                    0.05f, 0.45f,  0.05f, 0f, 0f,
+                    0.05f, 0.05f,  0.30f, 0f, 0f,
+                    0f,    0f,     0f,    1f, 0f
                 )
-            }
-            if (isGothMode) {
-                Text(
-                    text = "🦇",
-                    fontSize = 14.sp,
-                    modifier = Modifier.align(Alignment.TopEnd)
-                )
-            }
-        }
-        Text(
-            text = if (isGothMode) "tap the demon dog 🦇" else "tap Rada 🐾",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-            modifier = Modifier.padding(start = 10.dp)
+            )
         )
     }
+
+    Box(
+        modifier = modifier
+            .size(width = 64.dp, height = 36.dp)
+            .offset {
+                val scroll   = scrollState.value
+                val scrollDp = scroll.toDp().value
+
+                val xOffsetDp = ((scrollDp * movementSpeed) % totalPath) - buffer
+                val yOffsetDp = (sin(scroll / 36.0) * 3.0).toFloat()
+
+                IntOffset(
+                    x = xOffsetDp.dp.roundToPx(),
+                    y = yOffsetDp.dp.roundToPx()
+                )
+            }
+    ) {
+        Image(
+            painter            = painterResource(id = R.drawable.ic_rada),
+            contentDescription = "Rada the cornflower companion",
+            colorFilter        = gothFilter,
+            modifier = Modifier
+                .size(width = 48.dp, height = 36.dp)
+                .align(Alignment.CenterStart)
+                .graphicsLayer {
+                    rotationZ = wag * 0.5f
+                }
+        )
+
+        if (isGothMode) {
+            Icon(
+                painter            = painterResource(id = R.drawable.ic_bat_silhouette),
+                contentDescription = null,
+                tint               = palette.accentWarm,
+                modifier = Modifier
+                    .size(14.dp)
+                    .align(Alignment.TopEnd)
+                    .offset { IntOffset(0, batBob.dp.roundToPx()) }
+            )
+        }
+    }
 }
+

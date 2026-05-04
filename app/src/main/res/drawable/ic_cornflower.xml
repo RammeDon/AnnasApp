@@ -1,14 +1,105 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="200dp"
-    android:height="200dp"
-    android:viewportWidth="200"
-    android:viewportHeight="200">
-    <!-- Stylized Petals -->
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+
+    <!-- 6 outer petals (deeper cornflower) -->
+    <group android:pivotX="120" android:pivotY="120">
+        <path
+            android:fillColor="#3A6DCF"
+            android:fillAlpha="0.55"
+            android:pathData="M120,32 C 132,52 138,76 132,98 C 124,86 116,86 108,98 C 102,76 108,52 120,32 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="60">
+        <path
+            android:fillColor="#3A6DCF"
+            android:fillAlpha="0.55"
+            android:pathData="M120,32 C 132,52 138,76 132,98 C 124,86 116,86 108,98 C 102,76 108,52 120,32 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="120">
+        <path
+            android:fillColor="#3A6DCF"
+            android:fillAlpha="0.55"
+            android:pathData="M120,32 C 132,52 138,76 132,98 C 124,86 116,86 108,98 C 102,76 108,52 120,32 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="180">
+        <path
+            android:fillColor="#3A6DCF"
+            android:fillAlpha="0.55"
+            android:pathData="M120,32 C 132,52 138,76 132,98 C 124,86 116,86 108,98 C 102,76 108,52 120,32 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="240">
+        <path
+            android:fillColor="#3A6DCF"
+            android:fillAlpha="0.55"
+            android:pathData="M120,32 C 132,52 138,76 132,98 C 124,86 116,86 108,98 C 102,76 108,52 120,32 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="300">
+        <path
+            android:fillColor="#3A6DCF"
+            android:fillAlpha="0.55"
+            android:pathData="M120,32 C 132,52 138,76 132,98 C 124,86 116,86 108,98 C 102,76 108,52 120,32 Z"/>
+    </group>
+
+    <!-- 6 inner petals (lighter cornflower, offset 30°) -->
+    <group android:pivotX="120" android:pivotY="120" android:rotation="30">
+        <path
+            android:fillColor="#6495ED"
+            android:fillAlpha="0.85"
+            android:pathData="M120,52 C 130,68 134,88 128,108 C 122,98 118,98 112,108 C 106,88 110,68 120,52 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="90">
+        <path
+            android:fillColor="#6495ED"
+            android:fillAlpha="0.85"
+            android:pathData="M120,52 C 130,68 134,88 128,108 C 122,98 118,98 112,108 C 106,88 110,68 120,52 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="150">
+        <path
+            android:fillColor="#6495ED"
+            android:fillAlpha="0.85"
+            android:pathData="M120,52 C 130,68 134,88 128,108 C 122,98 118,98 112,108 C 106,88 110,68 120,52 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="210">
+        <path
+            android:fillColor="#6495ED"
+            android:fillAlpha="0.85"
+            android:pathData="M120,52 C 130,68 134,88 128,108 C 122,98 118,98 112,108 C 106,88 110,68 120,52 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="270">
+        <path
+            android:fillColor="#6495ED"
+            android:fillAlpha="0.85"
+            android:pathData="M120,52 C 130,68 134,88 128,108 C 122,98 118,98 112,108 C 106,88 110,68 120,52 Z"/>
+    </group>
+    <group android:pivotX="120" android:pivotY="120" android:rotation="330">
+        <path
+            android:fillColor="#6495ED"
+            android:fillAlpha="0.85"
+            android:pathData="M120,52 C 130,68 134,88 128,108 C 122,98 118,98 112,108 C 106,88 110,68 120,52 Z"/>
+    </group>
+
+    <!-- Center disc -->
     <path
-        android:fillColor="#6495ED"
-        android:pathData="M100,20 C110,50 140,50 150,20 C140,50 140,80 150,100 C140,80 110,80 100,100 C90,80 60,80 50,100 C60,80 60,50 50,20 C60,50 90,50 100,20" />
-    <!-- Center -->
+        android:fillColor="#1F3D8A"
+        android:pathData="M120,108 m-14,0 a14,14 0 1,1 28,0 a14,14 0 1,1 -28,0 Z"/>
+
+    <!-- Stamen dots -->
+    <path android:fillColor="#C9A86A" android:pathData="M120,103 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0 Z"/>
+    <path android:fillColor="#C9A86A" android:pathData="M114,112 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0 Z"/>
+    <path android:fillColor="#C9A86A" android:pathData="M126,112 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0 Z"/>
+    <path android:fillColor="#C9A86A" android:pathData="M120,116 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0 Z"/>
+
+    <!-- Stem -->
     <path
-        android:fillColor="#1E3A8A"
-        android:pathData="M100,60 A10,10 0 1,1 100,80 A10,10 0 1,1 100,60" />
+        android:fillColor="#3A6DCF"
+        android:fillAlpha="0.6"
+        android:pathData="M118,150 L 122,150 L 122,210 L 118,210 Z"/>
+
+    <!-- Leaf -->
+    <path
+        android:fillColor="#3A6DCF"
+        android:fillAlpha="0.55"
+        android:pathData="M122,180 C 138,178 152,188 154,200 C 140,202 124,196 122,184 Z"/>
 </vector>

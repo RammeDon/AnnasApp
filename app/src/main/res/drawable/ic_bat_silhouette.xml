@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <!-- Bat silhouette: body + scalloped wings -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,8
+            C 11,8 10.4,8.6 10.2,9.4
+            C 9,8.5 7.5,7.5 5.5,7
+            C 3,6.4 1.5,7 1.5,7
+            C 2,9 2.5,10.5 3.5,11.5
+            C 2,12 1.2,12.8 1,13.5
+            C 2.5,13.2 4,13.4 5,14
+            C 4.5,14.8 4.2,15.5 4.2,16
+            C 5.5,15.5 7,15.2 8.2,15.4
+            C 9,16 9.8,16.4 10.5,16.5
+            C 11,17.4 11.5,17.8 12,17.8
+            C 12.5,17.8 13,17.4 13.5,16.5
+            C 14.2,16.4 15,16 15.8,15.4
+            C 17,15.2 18.5,15.5 19.8,16
+            C 19.8,15.5 19.5,14.8 19,14
+            C 20,13.4 21.5,13.2 23,13.5
+            C 22.8,12.8 22,12 20.5,11.5
+            C 21.5,10.5 22,9 22.5,7
+            C 22.5,7 21,6.4 18.5,7
+            C 16.5,7.5 15,8.5 13.8,9.4
+            C 13.6,8.6 13,8 12,8 Z"/>
+    <!-- Tiny ears -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M10.8,8 L 11.4,6 L 12,8 Z"/>
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M12,8 L 12.6,6 L 13.2,8 Z"/>
+</vector>
