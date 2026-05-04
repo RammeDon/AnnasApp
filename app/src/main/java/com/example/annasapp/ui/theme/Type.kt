@@ -1,6 +1,7 @@
 package com.example.annasapp.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -14,6 +15,7 @@ import com.example.annasapp.R
 // FONT FAMILIES — variable Fraunces (display) + variable Inter (UI/body)
 // ============================================================================
 
+@OptIn(ExperimentalTextApi::class)
 private fun fraunces(weight: Int, italic: Boolean = false) = Font(
     resId             = if (italic) R.font.fraunces_italic else R.font.fraunces,
     weight            = FontWeight(weight),
@@ -21,6 +23,7 @@ private fun fraunces(weight: Int, italic: Boolean = false) = Font(
     variationSettings = FontVariation.Settings(FontVariation.weight(weight))
 )
 
+@OptIn(ExperimentalTextApi::class)
 private fun inter(weight: Int) = Font(
     resId             = R.font.inter,
     weight            = FontWeight(weight),
