@@ -4,9 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,7 +34,9 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,10 +44,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.annasapp.ui.chapters.HeroChapter
@@ -57,9 +54,13 @@ import com.example.annasapp.ui.chapters.OurStoryChapter
 import com.example.annasapp.ui.chapters.PhotoChapter
 import com.example.annasapp.ui.chapters.QuizChapter
 import com.example.annasapp.ui.components.AppBackground
+import com.example.annasapp.ui.components.InterstitialOverlay
+import com.example.annasapp.ui.components.ModeDissolve
 import com.example.annasapp.ui.components.ModeTogglePill
 import com.example.annasapp.ui.components.PageIndicator
 import com.example.annasapp.ui.components.RadaCompanion
+import com.example.annasapp.ui.motion.LocalRomanceHaptics
+import com.example.annasapp.ui.motion.rememberRomanceHaptics
 import com.example.annasapp.ui.theme.AnnasAppTheme
 import com.example.annasapp.ui.theme.AppPalette
 import com.example.annasapp.ui.theme.Elevation
@@ -99,27 +100,25 @@ fun MainScreen() {
     var isGothMode          by rememberSaveable { mutableStateOf(false) }
     var transitionActive    by remember { mutableStateOf(false) }
     var transitionGoingDark by remember { mutableStateOf(true) }
-
-    val transitionAlpha by animateFloatAsState(
-        targetValue   = if (transitionActive) 1f else 0f,
-        animationSpec = tween(durationMillis = 200, easing = LinearEasing),
-        label         = "goth_transition"
-    )
+    var quizCompleteKey     by remember { mutableIntStateOf(0) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope             = rememberCoroutineScope()
     val pagerState        = rememberPagerState(pageCount = { CHAPTER_COUNT })
     val radaScrollState   = rememberScrollState()
+    val haptics           = rememberRomanceHaptics()
 
     fun onToggleGoth() {
         if (transitionActive) return
         scope.launch {
             transitionGoingDark = !isGothMode
             transitionActive    = true
-            delay(200)
-            isGothMode         = !isGothMode
+            // Wait for the dissolve to bloom over the screen, then flip mode
+            // at peak coverage so the swap is invisible.
+            delay(260)
+            isGothMode = !isGothMode
             delay(60)
-            transitionActive   = false
+            transitionActive = false
         }
     }
 
@@ -128,6 +127,7 @@ fun MainScreen() {
     }
 
     AnnasAppTheme(isGothMode = isGothMode) {
+        CompositionLocalProvider(LocalRomanceHaptics provides haptics) {
         AppBackground(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Scaffold(
@@ -159,9 +159,15 @@ fun MainScreen() {
                                 modifier    = Modifier.align(Alignment.CenterHorizontally)
                             )
                             RadaCompanion(
-                                scrollState = radaScrollState,
-                                isGothMode  = isGothMode,
-                                modifier    = Modifier.padding(start = 8.dp)
+                                scrollState     = radaScrollState,
+                                isGothMode      = isGothMode,
+                                currentChapter  = pagerState.currentPage,
+                                quizCompleteKey = quizCompleteKey,
+                                onTap           = {
+                                    val messages = if (isGothMode) GOTH_WOOFS else CORNFLOWER_WOOFS
+                                    showSnackbar(messages.random())
+                                },
+                                modifier        = Modifier.padding(start = 8.dp)
                             )
                         }
                     }
@@ -173,14 +179,21 @@ fun MainScreen() {
                             .padding(innerPadding)
                     ) { page ->
                         when (page) {
-                            0 -> HeroChapter(isGothMode = isGothMode)
+                            0 -> HeroChapter(
+                                isGothMode = isGothMode,
+                                pagerState = pagerState,
+                                page       = 0
+                            )
                             1 -> PhotoChapter(
                                 photoRes        = R.drawable.anna_slay,
                                 cornflowerTitle = "Mrs. Knowledge",
                                 cornflowerBody  = "The way you carry yourself — effortlessly, unapologetically you. There's nobody like you.",
                                 gothTitle       = "The Scholar of Shadows",
                                 gothBody        = "You walk into a room and the whole vibe shifts. Dark academia could never.",
-                                isGothMode      = isGothMode
+                                isGothMode      = isGothMode,
+                                pagerState      = pagerState,
+                                page            = 1,
+                                cornerIndex     = 0
                             )
                             2 -> PhotoChapter(
                                 photoRes        = R.drawable.anna_look,
@@ -189,7 +202,10 @@ fun MainScreen() {
                                 gothTitle       = "I love the way\nyou look at me.",
                                 gothBody        = "",
                                 isGothMode      = isGothMode,
-                                minimalText     = true
+                                pagerState      = pagerState,
+                                page            = 2,
+                                minimalText     = true,
+                                cornerIndex     = 1
                             )
                             3 -> PhotoChapter(
                                 photoRes        = R.drawable.anna_laugh,
@@ -197,7 +213,10 @@ fun MainScreen() {
                                 cornflowerBody  = "Your smile is to die for. But your laugh? Your laugh is the best sound in the world.",
                                 gothTitle       = "A Laugh That Wakes The Dead",
                                 gothBody        = "Your laugh echoes. It haunts me. In the best way possible.",
-                                isGothMode      = isGothMode
+                                isGothMode      = isGothMode,
+                                pagerState      = pagerState,
+                                page            = 3,
+                                cornerIndex     = 2
                             )
                             4 -> PhotoChapter(
                                 photoRes        = R.drawable.anna_knit,
@@ -205,35 +224,42 @@ fun MainScreen() {
                                 cornflowerBody  = "Strong. Independent. Ukrainian. And now — apparently — a knitter. There's nothing you can't do.",
                                 gothTitle       = "The Shadow Artisan",
                                 gothBody        = "She studies. She creates. She knits in the dark. Terrifying. Impressive. Perfect.",
-                                isGothMode      = isGothMode
+                                isGothMode      = isGothMode,
+                                pagerState      = pagerState,
+                                page            = 4,
+                                cornerIndex     = 3
                             )
                             5 -> OurStoryChapter(isGothMode = isGothMode)
                             6 -> QuizChapter(
                                 isGothMode    = isGothMode,
                                 onWrongAnswer = { msg -> showSnackbar(msg) },
-                                onComplete    = { }
+                                onComplete    = { quizCompleteKey++ }
                             )
-                            7 -> LoveLetterChapter(isGothMode = isGothMode)
+                            7 -> LoveLetterChapter(
+                                isGothMode = isGothMode,
+                                pagerState = pagerState,
+                                page       = 7
+                            )
                             else -> HeroChapter(isGothMode = isGothMode)
                         }
                     }
                 }
 
-                // Goth transition overlay — renders above everything, consumes touches during animation
-                if (transitionAlpha > 0.01f) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .alpha(transitionAlpha)
-                            .background(if (transitionGoingDark) Color.Black else Color.White)
-                            .pointerInput(Unit) {
-                                awaitPointerEventScope {
-                                    while (true) { awaitPointerEvent() }
-                                }
-                            }
-                    )
-                }
+                InterstitialOverlay(
+                    pagerState = pagerState,
+                    modifier   = Modifier.fillMaxSize()
+                )
+
+                // Radial mode dissolve (replaces the previous black/white flash) —
+                // soft palette-true wash that blooms from the toggle pill.
+                ModeDissolve(
+                    active         = transitionActive,
+                    goingDark      = transitionGoingDark,
+                    durationMillis = 260,
+                    modifier       = Modifier.fillMaxSize()
+                )
             }
+        }
         }
     }
 }

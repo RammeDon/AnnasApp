@@ -18,8 +18,14 @@ import com.example.annasapp.ui.theme.AppPalette
 /**
  * Full-bleed layered background:
  *   1) soft vertical wash (top → bottom mode-tinted gradient)
- *   2) a slow-drifting radial bloom of `primarySoft` to give a sense of
- *      depth and life without using imagery.
+ *   2) a slow-drifting radial bloom of `primarySoft` to give depth
+ *   3) an accent warm glow off the lower-right
+ *   4) two cinematic light leaks layered over the content (Cornflower: gold,
+ *      Goth: candle amber — both very low alpha, very slow cycle)
+ *   5) [AmbientLayer] — drifting petals / embers + dust motes per mode
+ *
+ * Layers 4 and 5 sit *above* the chapter content so ambient drifts gently
+ * across photos, story beats, and the letter without per-chapter wiring.
  */
 @Composable
 fun AppBackground(
@@ -89,5 +95,41 @@ fun AppBackground(
             }
     ) {
         content()
+        // Two phase-offset light leaks. Goth uses a tighter, warmer single
+        // candle wash; Cornflower stacks a soft gold + a faint blush.
+        if (palette.isGoth) {
+            LightLeak(
+                color          = palette.accentWarm,
+                alpha          = 0.10f,
+                radiusFraction = 0.55f,
+                cycleMillisX   = 47_000,
+                cycleMillisY   = 61_000,
+                phaseSeed      = 1,
+                label          = "leak-candle",
+                modifier       = Modifier.fillMaxSize()
+            )
+        } else {
+            LightLeak(
+                color          = palette.accentWarm,
+                alpha          = 0.14f,
+                radiusFraction = 0.60f,
+                cycleMillisX   = 41_000,
+                cycleMillisY   = 53_000,
+                phaseSeed      = 1,
+                label          = "leak-gold",
+                modifier       = Modifier.fillMaxSize()
+            )
+            LightLeak(
+                color          = palette.accentRose,
+                alpha          = 0.08f,
+                radiusFraction = 0.45f,
+                cycleMillisX   = 59_000,
+                cycleMillisY   = 67_000,
+                phaseSeed      = 7,
+                label          = "leak-blush",
+                modifier       = Modifier.fillMaxSize()
+            )
+        }
+        AmbientLayer(modifier = Modifier.fillMaxSize())
     }
 }
